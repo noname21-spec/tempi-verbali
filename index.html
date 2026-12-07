@@ -191,7 +191,18 @@ details.how[open]{padding-bottom:12px}
 .tc.n{color:var(--muted)}
 .tc.x{border-style:dashed}
 .wseg{display:flex;width:100%;margin-bottom:10px}
-.wseg button{flex:1;padding:8px 6px;font-size:13px}
+.wseg button{flex:1;padding:8px 4px;font-size:12.5px}
+.prbtns{display:flex;align-items:center;gap:10px;margin-top:16px}
+.prbtns .say{flex:none}
+.mic{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;font-size:15px}
+.mic svg{width:22px;height:22px}
+.mic.on{background:var(--bad);animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--bad) 22%,transparent)}}
+.prres{margin-top:14px;padding:12px;border-radius:12px;background:var(--surface-2);font-size:14px;border-left:4px solid var(--line)}
+.prres.good{border-left-color:var(--good)}.prres.mid{border-left-color:var(--mid)}.prres.bad{border-left-color:var(--bad)}
+.prw{margin:8px 0 6px;font-size:16px;line-height:1.6}
+.prw .y{color:var(--good);font-weight:600}.prw .n{color:var(--bad);text-decoration:underline wavy;text-underline-offset:3px}
+@media (prefers-reduced-motion: reduce){.mic.on{animation:none}}
 .wform{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .wans{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:13px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
 .wans:focus{outline:none;border-color:var(--accent)}
@@ -275,7 +286,7 @@ details.how[open]{padding-bottom:12px}
   </section>
 
   <section class="view" id="v-write" hidden>
-    <div class="seg wseg" id="wseg"><button data-w="con" class="on">Coniuga</button><button data-w="tr">Traduci</button><button data-w="txt">Testo B2</button></div>
+    <div class="seg wseg" id="wseg"><button data-w="con" class="on">Coniuga</button><button data-w="tr">Traduci</button><button data-w="pr">Pronuncia</button><button data-w="txt">Testo B2</button></div>
     <div class="chips" id="write-chips"></div>
     <div id="write-area"></div>
   </section>
@@ -875,6 +886,7 @@ function renderWrite(){
   document.querySelectorAll("#wseg button").forEach(b=>b.classList.toggle("on",b.dataset.w===wmode));
   $("#write-chips").style.display=wmode==="txt"?"none":"";
   if(wmode==="txt") return renderTexts();
+  if(wmode==="pr") return prStart();
   /* prima gli errori aperti di questo tipo, poi il resto */
   const pool=wPool(), errs=pool.filter(o=>srs.err[o.k]&&!srs.err[o.k].gone);
   wq=[...shuffle(errs),...shuffle(pool.filter(o=>!errs.includes(o)))].slice(0,8); wi=0; wscore=0; wShow();
@@ -919,6 +931,44 @@ $("#v-write").addEventListener("submit",e=>{
   a.readOnly=true; a.classList.add(ok?"right":"wrong"); $("#wcheck").style.display="none";
   if(ok) wscore++; errRec(o.k,{t:o.t.id},ok); if(o.k[0]==="g"&&TENSES[o.x[4]]) bumpTense(o.x[4],ok);
   wpending=ok?null:o; wFeedback(o,ok,mine); $("#wnext").style.display="block";
+});
+
+/* Pronuncia: leggi la frase, il riconoscimento vocale del telefono la trascrive e la confronto parola per parola */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let prq=[], pri=0, prRec=null, prBusy=false;
+const prWords=t=>{ const n=[...normSet(t)][0]||""; return n.split(" ").filter(Boolean); };
+function prMatch(target,heard){ /* parole della frase riconosciute, nell'ordine (sottosequenza comune più lunga) */
+  const A=prWords(target), B=prWords(heard), m=A.length, n=B.length, L=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--) for(let j=n-1;j>=0;j--) L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const hit=new Array(m).fill(false); let i=0,j=0; while(i<m&&j<n){ if(A[i]===B[j]){ hit[i]=true; i++; j++; } else if(L[i+1][j]>=L[i][j+1]) i++; else j++; }
+  return {A,hit,score:m?hit.filter(Boolean).length/m:0}; }
+function prStart(){
+  if(!SR){ $("#write-area").innerHTML=`<div class="empty">Il riconoscimento vocale non è disponibile in questo browser.<br>Su Android usa Chrome; su iPhone apri Tempi Verbali in Safari.</div>`; return; }
+  prq=shuffle(USES.filter(u=>inFilter(u.g))).slice(0,8); pri=0; prShow(); }
+function prShow(res){ const u=prq[pri]; if(!u){ $("#write-area").innerHTML=`<div class="done"><div class="big">Fatto!</div><p>Hai letto ${prq.length} frasi ad alta voce.</p><button class="primary" id="wagain">Altre frasi</button></div>`; return; }
+  const t=plain(u.en);
+  let fb="";
+  if(res){ const pct=Math.round(res.m.score*100), c=pct>=85?"good":pct>=60?"mid":"bad";
+    fb=`<div class="prres ${c}"><b>${pct>=85?"Ottima!":pct>=60?"Quasi: riascolta e riprova":"Non ho capito bene: riprova più lentamente"}</b> · ${pct}% delle parole
+      <div class="prw">${res.m.A.map((w,i)=>`<span class="${res.m.hit[i]?"y":"n"}">${esc(w)}</span>`).join(" ")}</div>
+      <div class="sub">Ho sentito: <i>${esc(res.heard||"—")}</i></div></div>`; }
+  $("#write-area").innerHTML=`<div class="meta"><span>${pri+1} di ${prq.length}</span><span>${esc(u.t.name)}</span></div>
+    <div class="qbar"><i style="width:${pri/prq.length*100}%"></i></div>
+    <div class="q" style="--c:${u.c}"><div class="ask">Leggi ad alta voce</div><div class="prompt sent">${mark(u.en)}</div><div class="sub" style="margin-top:6px">${esc(u.itex)}</div>
+      <div class="prbtns"><button class="say" data-say="${esc(t)}" aria-label="Ascolta la frase">${SPK}</button>
+      <button class="mic${prBusy?" on":""}" id="prmic" aria-label="${prBusy?"Sto ascoltando":"Parla"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>${prBusy?"Ti ascolto…":"Tocca e parla"}</span></button></div>
+      ${fb}</div>
+    ${res?`<button class="primary" id="prnext" style="margin-top:12px">${pri+1<prq.length?"Avanti":"Fine"}</button>`:""}`; }
+function prListen(){ if(prBusy||!SR) return; const u=prq[pri], t=plain(u.en); let heard="", done=false;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  prRec=new SR(); prRec.lang="en-GB"; prRec.interimResults=false; prRec.maxAlternatives=3; prRec.continuous=false;
+  prRec.onresult=e=>{ const alts=[...e.results[0]].map(a=>a.transcript); let best=alts[0]||"", bs=-1; alts.forEach(a=>{ const sc=prMatch(t,a).score; if(sc>bs){ bs=sc; best=a; } }); heard=best; };
+  prRec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("Consenti l'uso del microfono per esercitarti con la pronuncia"); else if(e.error==="no-speech") toast("Non ho sentito nulla: riprova"); };
+  prRec.onend=()=>{ if(done) return; done=true; prBusy=false; if(heard) prShow({heard,m:prMatch(t,heard)}); else prShow(); };
+  try{ prRec.start(); prBusy=true; prShow(); }catch(e){ prBusy=false; toast("Non riesco ad avviare il microfono"); } }
+$("#v-write").addEventListener("click",e=>{
+  if(e.target.closest("#prmic")){ if(prBusy){ try{ prRec.stop(); }catch(x){} } else prListen(); return; }
+  if(e.target.closest("#prnext")){ pri++; prShow(); return; }
 });
 
 /* Testo B2: contaparole, tempi che stai usando (stima), bozza salvata */
