@@ -1,6 +1,6 @@
 /* Service worker di Tempi Verbali: tutta l'app in cache, funziona offline.
    Per pubblicare una nuova versione basta cambiare VERSION. */
-const VERSION = "tv-v4";
+const VERSION = "tv-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -54,4 +54,18 @@ self.addEventListener("fetch", e => {
       return res;
     }))
   );
+});
+
+/* promemoria del ripasso: arrivano anche ad app chiusa */
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Tempi Verbali", { body: d.body || "", tag: d.tag || "tempi", icon: "icon-192.png", badge: "icon-192.png", data: { url: d.url || "./?v=cards" } }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./?v=cards";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => {
+    for (const c of l) { if ("focus" in c) { if (c.navigate) c.navigate(url).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });
