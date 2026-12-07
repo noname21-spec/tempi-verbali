@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tempi Verbali</title>
-<meta name="description" content="I tempi verbali inglesi divisi per situazione d'uso, con flashcard e quiz.">
+<meta name="description" content="I tempi verbali inglesi divisi per situazione d'uso, con flashcard, quiz ed esercizi di scrittura.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F6F5F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
@@ -175,6 +175,45 @@ details.how[open]{padding-bottom:12px}
 .rcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px;font-size:14px}
 .view[hidden]{display:none}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
+
+/* ripasso di oggi, quaderno degli errori, Scrivi, account */
+.today{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px}
+.go{flex:none;padding:8px 14px;border-radius:99px;background:var(--accent);color:#fff;font-weight:600;font-size:13px}
+.go.ghosty{background:var(--surface-2);color:var(--ink)}
+.errb{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.errb summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer}
+.errb summary::-webkit-details-marker{display:none}
+.errb summary small,.acc small,.pitem small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:2px}
+.errb .tchips{margin-top:10px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tc{padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:500;background:var(--surface-2);border:1px solid var(--line)}
+.tc.y{background:color-mix(in srgb,var(--good) 14%,transparent);border-color:color-mix(in srgb,var(--good) 40%,transparent)}
+.tc.n{color:var(--muted)}
+.tc.x{border-style:dashed}
+.wseg{display:flex;width:100%;margin-bottom:10px}
+.wseg button{flex:1;padding:8px 6px;font-size:13px}
+.wform{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.wans{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:13px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+.wans:focus{outline:none;border-color:var(--accent)}
+.wans.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,var(--surface))}
+.wans.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--surface))}
+.wself{margin-top:8px}.wself .ghost{margin:0}
+.plist{display:grid;gap:8px}
+.pitem{display:block;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);font-size:15px}
+.pitem .pp{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.pitem b{display:block}
+.tback{font-size:14px;font-weight:600;color:var(--accent);padding:4px 0 10px}
+.pts{margin:6px 0 10px 18px;padding:0;font-size:14px}
+.ttext{width:100%;margin-top:12px;font:inherit;font-size:15.5px;line-height:1.5;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical;min-height:220px}
+.ttext:focus{outline:none;border-color:var(--accent)}
+.tcount{margin-top:6px;font-size:13px;font-weight:600}
+.tcount.ok{color:var(--good)}.tcount.low{color:var(--muted)}.tcount.high{color:var(--bad)}
+.tdet{margin-top:10px}
+.tmod{position:relative;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 46px 14px 14px;font-size:14.5px;line-height:1.55}
+.tmod .say{position:absolute;top:10px;right:10px}
+.acct{margin-top:22px}
+.acc{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);font-size:14px}
+.acc small.bad{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -207,6 +246,7 @@ details.how[open]{padding-bottom:12px}
       <summary>Tabella delle forme (he / work) ▾</summary>
       <div class="scroll"><table class="tbl" id="forms"></table></div>
     </details>
+    <div class="acct" id="acct"></div>
     <button class="reset" id="reset">Azzera i progressi</button>
   </section>
 
@@ -217,7 +257,14 @@ details.how[open]{padding-bottom:12px}
 
   <section class="view" id="v-quiz" hidden>
     <div class="chips" id="quiz-chips"></div>
+    <div id="err-box"></div>
     <div id="quiz-area"></div>
+  </section>
+
+  <section class="view" id="v-write" hidden>
+    <div class="seg wseg" id="wseg"><button data-w="con" class="on">Coniuga</button><button data-w="tr">Traduci</button><button data-w="txt">Testo B2</button></div>
+    <div class="chips" id="write-chips"></div>
+    <div id="write-area"></div>
   </section>
 </div>
 
@@ -225,6 +272,7 @@ details.how[open]{padding-bottom:12px}
   <button class="tab on" data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg>Impara</button>
   <button class="tab" data-v="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Flashcard</button>
   <button class="tab" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>Quiz</button>
+  <button class="tab" data-v="write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Scrivi</button>
 </div></nav>
 
 <script>
@@ -465,10 +513,26 @@ GROUPS.forEach((g,gi)=>g.t.forEach(t=>{
 const KEY="tempi-progress-v1";
 let prog={};
 try{ prog=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ prog={}; }
-const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(prog)); }catch(e){} };
+/* Ripasso a intervalli: ogni uso ha una "scatola" da 0 a 5 e una data in cui tornare.
+   Più lo sai, più tardi torna: 0 = oggi, 1 = domani, 2 = tra 3 giorni, poi 7, 14, 30. */
+const SKEY="tempi-srs-v1", INT=[0,1,3,7,14,30];
+let srs={due:{},at:{},err:{},wr:{}};
+try{ const o=JSON.parse(localStorage.getItem(SKEY)||"{}")||{}; ["due","at","err","wr"].forEach(k=>{ if(o[k]&&typeof o[k]==="object") srs[k]=o[k]; }); }catch(e){}
+const today=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const addDays=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(prog)); localStorage.setItem(SKEY,JSON.stringify(srs)); }catch(e){} try{ if(window.tvSync) tvSync.dirty(); }catch(e){} };
 const box=u=>prog[u.id]||0;
-function setBox(u,b){ prog[u.id]=Math.max(0,Math.min(5,b)); save(); renderProgress(); }
-function bumpTense(id,ok){ USES.filter(u=>u.t.id===id).forEach(u=>{ prog[u.id]=Math.max(0,Math.min(5,box(u)+(ok?1:-1))); }); save(); renderProgress(); }
+const isDue=u=>box(u)>0&&(srs.due[u.id]||"")<=today();
+const dueCount=()=>USES.filter(isDue).length;
+const errOpen=()=>Object.values(srs.err).filter(x=>x&&!x.gone);
+function putBox(id,b){ prog[id]=Math.max(0,Math.min(5,b)); srs.due[id]=addDays(INT[prog[id]]); srs.at[id]=Date.now(); }
+function setBox(u,b){ putBox(u.id,b); save(); renderProgress(); }
+function bumpTense(id,ok){ USES.filter(u=>u.t.id===id).forEach(u=>putBox(u.id,box(u)+(ok?1:-1))); save(); renderProgress(); }
+/* Quaderno degli errori: ogni domanda sbagliata entra qui; esce dopo due risposte giuste di fila */
+function errRec(key,info,ok){ const e=srs.err[key];
+  if(!ok){ srs.err[key]=Object.assign({},info,{k:key,n:(e&&!e.gone?e.n:0)+1,ok:0,d:today(),at:Date.now()}); }
+  else if(e&&!e.gone){ e.ok=(e.ok||0)+1; e.at=Date.now(); if(e.ok>=2) e.gone=true; }
+  save(); renderProgress(); }
 
 /* ================= UTILITÀ ================= */
 const $=s=>document.querySelector(s);
@@ -493,11 +557,11 @@ function chipsHtml(){
   return `<button class="chip ${filterG===-1?"on":""}" data-g="-1">Tutte</button>`+
     GROUPS.map((g,i)=>`<button class="chip ${filterG===i?"on":""}" data-g="${i}" style="--c:${g.c}">${g.n} · ${esc(g.k)}</button>`).join("");
 }
-function renderChips(){ ["#learn-chips","#card-chips","#quiz-chips"].forEach(id=>$(id).innerHTML=chipsHtml()); }
+function renderChips(){ ["#learn-chips","#card-chips","#quiz-chips","#write-chips"].forEach(id=>{ const e=$(id); if(e) e.innerHTML=chipsHtml(); }); }
 document.addEventListener("click",e=>{
   const ch=e.target.closest(".chip[data-g]"); if(!ch) return;
   filterG=+ch.dataset.g; renderChips();
-  if(view==="learn") renderLearn(); else if(view==="cards") startCards(); else startQuiz();
+  if(view==="learn") renderLearn(); else if(view==="cards") startCards(); else if(view==="quiz") startQuiz(); else if(window.renderWrite) renderWrite();
 });
 const inFilter=g=>filterG<0||g===filterG;
 
@@ -507,7 +571,8 @@ function renderProgress(){
   $("#progress").innerHTML=`
     <div class="row"><span>Il tuo progresso</span><span><b>${learned}</b> / ${n} usi imparati</span></div>
     <div class="bar"><i style="width:${learned/n*100}%;background:var(--good)"></i><i style="width:${going/n*100}%;background:var(--mid)"></i></div>
-    <div class="legend"><span style="--c:var(--good)">Imparati</span><span style="--c:var(--mid)">In corso</span><span style="--c:var(--line)">Da vedere</span></div>`;
+    <div class="legend"><span style="--c:var(--good)">Imparati</span><span style="--c:var(--mid)">In corso</span><span style="--c:var(--line)">Da vedere</span></div>
+    <div class="today"><span>${dueCount()?`<b>${dueCount()}</b> da ripassare oggi`:USES.some(u=>box(u)>0)?"Ripasso di oggi fatto":"Il ripasso parte dalle prime flashcard"}${errOpen().length?` · <b>${errOpen().length}</b> ${errOpen().length===1?"errore":"errori"} da rifare`:""}</span>${dueCount()?`<button class="go" data-go="cards">Ripassa</button>`:errOpen().length?`<button class="go" data-go="err">Rifai gli errori</button>`:""}</div>`;
 }
 
 /* ================= IMPARA ================= */
@@ -550,8 +615,8 @@ let deck=[], cur=null, dir="use", stats={yes:0}, total=0;
 const SESSION=15;
 function startCards(){
   const p=USES.filter(u=>inFilter(u.g));
-  const by={}; p.forEach(u=>(by[box(u)]=by[box(u)]||[]).push(u));
-  deck=Object.keys(by).sort((a,b)=>a-b).flatMap(k=>shuffle(by[k])).slice(0,SESSION);
+  const due=shuffle(p.filter(isDue)).sort((a,b)=>box(a)-box(b)), fresh=shuffle(p.filter(u=>box(u)===0)), later=shuffle(p.filter(u=>box(u)>0&&!isDue(u))).sort((a,b)=>(srs.due[a.id]||"").localeCompare(srs.due[b.id]||""));
+  deck=[...due,...fresh,...later].slice(0,SESSION);
   stats={yes:0}; total=deck.length; nextCard();
 }
 function nextCard(){
@@ -597,6 +662,7 @@ $("#card-area").addEventListener("click",e=>{
 function cardsDone(){
   $("#card-area").innerHTML=`<div class="done"><div class="big">Fatto!</div>
     <p>Hai ripassato <b>${stats.yes}</b> usi. Quelli sbagliati sono tornati finché non li hai saputi.</p>
+    <p class="sub">${dueCount()?`Ancora <b>${dueCount()}</b> da ripassare oggi.`:"Per oggi il ripasso è finito: le schede tornano nei prossimi giorni, quando rischi di dimenticarle."}</p>
     <button class="primary" id="again">Nuova sessione</button></div>`;
 }
 
@@ -621,7 +687,7 @@ function startQuiz(){
   }
   quiz=shuffle(qs); qi=0; score=0; wrongs=[];
   if(!quiz.length){ $("#quiz-area").innerHTML=`<div class="empty">Nessuna domanda per questo filtro.</div>`; return; }
-  showQ();
+  showQ(); if(window.errBox) errBox();
 }
 function optLabel(q,o){ return q.type==="gap"?esc(o):esc(o.name); }
 function isRight(q,o){ return q.type==="gap"?o===q.x[2]:o.id===q.t.id; }
@@ -649,6 +715,7 @@ $("#quiz-area").addEventListener("click",e=>{
     const q=quiz[qi], pick=q.opts[+o.dataset.i], ok=isRight(q,pick);
     document.querySelectorAll(".opt").forEach((b,i)=>{ b.disabled=true; if(isRight(q,q.opts[i])) b.classList.add("right"); });
     if(!ok){ o.classList.add("wrong"); wrongs.push(q); } else score++;
+    errRec(q.type==="gap"?"g"+GAPS.indexOf(q.x):q.type+":"+q.u.id,{t:q.t.id},ok);
     if(q.u) setBox(q.u, ok?box(q.u)+1:0); else bumpTense(q.t.id, ok);
     let expl, full;
     if(q.type==="gap"){ full=q.x[0].replace("___",q.x[2]); expl=`<b>${esc(q.t.name)}</b><br><span style="color:var(--muted)">${esc(full)}</span>`; }
@@ -668,7 +735,7 @@ function quizDone(){
     ${wrongs.length?`<div class="review"><div class="sub">Da ripassare (tornano per primi nelle Flashcard):</div>`+
       wrongs.map(q=>`<div class="rcard" style="--c:${q.t.c}"><b style="color:${q.t.c}">${esc(q.t.name)}</b><br>`+
         (q.type==="gap"?esc(q.x[0].replace("___",q.x[2])):`${esc(q.u.desc)}<br><span class="sub">${mark(q.u.en)}</span>`)+`</div>`).join("")+`</div>`:""}
-    <button class="primary" id="qagain" style="margin-top:16px">Nuovo quiz</button></div>`;
+    <button class="primary" id="qagain" style="margin-top:16px">Nuovo quiz</button></div>`; if(window.errBox) errBox();
 }
 
 /* ================= NAVIGAZIONE ================= */
@@ -676,7 +743,7 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   view=t.dataset.v;
   document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
   document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+view);
-  if(view==="cards") startCards(); if(view==="quiz") startQuiz(); if(view==="learn") renderLearn();
+  if(view==="cards") startCards(); if(view==="quiz") startQuiz(); if(view==="learn") renderLearn(); if(view==="write"&&window.renderWrite) renderWrite();
   window.scrollTo({top:0});
 }));
 renderChips(); renderProgress(); renderLearn();
@@ -687,7 +754,7 @@ const startV=new URLSearchParams(location.search).get("v");
 if(startV){ const t=document.querySelector(`.tab[data-v="${startV}"]`); if(t) t.click(); }
 $("#reset").addEventListener("click",()=>{
   if(!confirm("Vuoi davvero azzerare tutti i progressi?")) return;
-  prog={}; save(); renderProgress(); renderLearn();
+  prog={}; srs={due:{},at:{},err:{},wr:srs.wr}; save(); renderProgress(); renderLearn();
 });
 
 // Service worker: offline + aggiornamenti
@@ -730,6 +797,234 @@ btn.addEventListener("click",async()=>{
   s.addEventListener("click",ev=>{ if(ev.target===s||ev.target.closest("button")) s.remove(); });
   document.body.appendChild(s);
 });
+</script>
+<script>
+/* ================= SCRIVI: coniuga, traduci, testo B2 ================= */
+/* Traduzioni: le parti {a|b} sono alternative accettate, {a |} vuol dire "facoltativo" */
+const TR=[
+ ["Vivo a Bologna da tre anni.",["I {'ve|have} {lived|been living} in Bologna for three years"],"pp","live · for"],
+ ["Stavo cucinando quando hai chiamato.",["I was cooking when you {called|rang|phoned}"],"pac","cook · call"],
+ ["Quando sono arrivato, il treno era già partito.",["When I {arrived|got there|got to the station} the train had already left","The train had already left when I {arrived|got there}"],"pap","arrive · leave"],
+ ["Domani alle 10 starò facendo l'esame.",["{At 10 tomorrow|Tomorrow at 10|At ten tomorrow|Tomorrow at ten} I {'ll|will} be {taking|doing|sitting} {the|my} exam","I {'ll|will} be {taking|doing|sitting} {the|my} exam {at 10|at ten} tomorrow"],"fc","take the exam"],
+ ["Se avessi più tempo, studierei il lituano.",["If I had more time I {'d|would} {study|learn} Lithuanian","I {'d|would} {study|learn} Lithuanian if I had more time"],"c2","have · study"],
+ ["Se fossi partito prima, non avrei perso l'aereo.",["If I {'d|had} left earlier I {wouldn't|would not} have missed the {plane|flight}","I {wouldn't|would not} have missed the {plane|flight} if I {'d|had} left earlier"],"c3","leave · miss"],
+ ["Ho deciso: a febbraio vado a Vilnius.",["I {'ve|have} decided {I'm|I am} going {|to go }to Vilnius in February"],"pcf","decide · go"],
+ ["Il film inizia alle 9 di sera.",["The {film|movie} {starts|begins} at {9|nine} {pm|p m|in the evening|tonight|}"],"psf","start"],
+ ["Da bambino andavo in bici ogni giorno.",["{As a child|When I was a child|When I was a kid|As a kid} I {used to ride|would ride|rode} my {bike|bicycle} every day"],"used","used to · ride"],
+ ["Non ho mai visto la neve a Vilnius.",["I {'ve|have} never seen {|the }snow in Vilnius"],"pp","never · see"],
+ ["Ieri ho finito la tesi.",["{Yesterday I finished|I finished} {my|the} thesis{| yesterday}"],"pas","finish"],
+ ["Guarda quelle nuvole: sta per piovere.",["Look at those clouds {it's|it is} going to rain"],"going","be going to"],
+ ["Ti aiuto io con le valigie.",["I {'ll|will} help you with {the|your} {suitcases|luggage|bags}"],"will","help (offerta)"],
+ ["Per giugno avrò finito gli esami.",["By June I {'ll|will} have finished {my|the} exams","I {'ll|will} have finished {my|the} exams by June"],"fp","by June · finish"],
+ ["È tutta la mattina che studio: sono stanco.",["I {'ve|have} been studying all morning {I'm|I am} tired"],"ppc","study · all morning"],
+ ["Vorrei che non facesse così freddo.",["{I wish|If only} it {wasn't|weren't|was not|were not} so cold"],"wish","I wish"],
+ ["Se scaldi il ghiaccio, si scioglie.",["If you heat ice it melts","Ice melts if you heat it"],"c0","heat · melt"],
+ ["Se domani piove, resto a casa.",["If it rains tomorrow I {'ll|will} stay {at home|home|in}","I {'ll|will} stay {at home|home|in} if it rains tomorrow"],"c1","rain · stay"],
+ ["Lavoravo lì da due anni quando ho cambiato città.",["I {'d|had} been working there for two years when I {moved|changed city|moved city|moved to another city}"],"papc","work · for · move"],
+ ["Cosa fai stasera?",["What are you doing {tonight|this evening}"],"pcf","piani già fissati"],
+ ["Questa settimana lavoro di pomeriggio.",["{This week I'm|This week I am|I'm|I am} working {in the afternoons|in the afternoon|afternoons}{| this week}"],"pc","temporaneo"],
+ ["Di solito non bevo caffè.",["I {don't|do not} usually drink coffee","I usually {don't|do not} drink coffee","Usually I {don't|do not} drink coffee"],"ps","usually"],
+ ["Se avessi studiato di più, ora parlerei meglio l'inglese.",["If I {'d|had} studied more I {'d|would} speak {English better|better English} now","If I {'d|had} studied more I {'d|would} now speak {English better|better English}"],"cm","study · speak"],
+ ["Quando l'ho conosciuto, viveva già a Londra.",["When I met him he was already living in London","When I met him he already lived in London","He was already living in London when I met him"],"pac","meet · live"]
+];
+/* Testi in stile LanguageCert B2 Communicator: Parte 1 formale (100-150 parole), Parte 2 informale (150-200) */
+const PROMPTS=[
+ {id:"p1a",part:1,min:100,max:150,title:"Email all'ufficio Erasmus",task:"You are going to spend a semester at a university abroad. Write an email to the international office.",points:["presentati e di' da dove vieni","di' quando arrivi","chiedi informazioni sull'alloggio","chiedi della settimana di orientamento"],tenses:["ps","pcf","will","pp"],
+  model:"Dear Sir or Madam,\n\nMy name is Matteo and I am a Master's student at the University of Bologna. I have been selected for the Erasmus programme and I am writing to ask for some information before my arrival.\n\nI am arriving in Vilnius on 1st February and I will stay until the end of July. I have not found accommodation yet, so I would be grateful if you could tell me whether the university offers rooms in a student residence, and how much they cost per month.\n\nI would also like to know when the orientation week starts and whether I need to register in advance. I have already sent my Learning Agreement, but please let me know if any other documents are required.\n\nThank you in advance for your help. I look forward to hearing from you.\n\nYours faithfully,\nMatteo"},
+ {id:"p1b",part:1,min:100,max:150,title:"Reclamo alla compagnia aerea",task:"Your suitcase did not arrive after a flight. Write an email to the airline's customer service.",points:["racconta cosa è successo","di' cosa hai già fatto","spiega il problema che ti crea","di' cosa ti aspetti"],tenses:["pas","pac","pp","will"],
+  model:"Dear Customer Service,\n\nI am writing to complain about the loss of my suitcase on flight FR1234 from Bologna to Vilnius on 3rd February.\n\nWhile I was waiting at the baggage reclaim, all the other passengers collected their bags, but mine never appeared. I reported the problem at the airport desk the same evening and I have phoned your office twice since then, but nobody has been able to tell me where my suitcase is.\n\nThis has caused me serious problems, as all my winter clothes and my university documents were inside. I have had to buy a coat and some basic items, and I have kept all the receipts.\n\nI expect you to find my suitcase as soon as possible and to refund the money I have spent. I will send you copies of the receipts if necessary.\n\nYours faithfully,\nMatteo De Vincenti"},
+ {id:"p1c",part:1,min:100,max:150,title:"Lettera al giornale locale",task:"A local newspaper has asked readers for their opinion on public transport in their city. Write a letter to the editor.",points:["descrivi la situazione attuale","di' cosa è cambiato negli ultimi anni","proponi un miglioramento","di' cosa succederebbe se lo facessero"],tenses:["ps","pp","c2"],
+  model:"Dear Editor,\n\nI am writing in response to your request for readers' opinions on public transport in our city.\n\nAt the moment, buses run quite regularly in the centre, but the suburbs are poorly connected, especially in the evening. Over the last few years the situation has improved in some ways: new electric buses have been introduced and tickets can now be bought on a smartphone.\n\nHowever, I believe the city should extend the night service on weekends. Many young people work late in bars and shops, and they often have no choice but to drive or take a taxi.\n\nIf the council increased the number of night buses, fewer people would use their cars and the streets would be safer. It would also help students who cannot afford a car.\n\nYours faithfully,\nMatteo De Vincenti"},
+ {id:"p2a",part:2,min:150,max:200,title:"Lettera a un amico dall'estero",task:"You have just spent your first week living in a new city. Write a letter to an English-speaking friend.",points:["racconta cosa hai fatto","di' cosa ti ha sorpreso","parla delle persone che hai conosciuto","racconta i piani per il prossimo weekend"],tenses:["pp","pas","going","pcf"],
+  model:"Hi Sam,\n\nI'm sorry I haven't written earlier, but this first week in Vilnius has been incredibly busy!\n\nI arrived last Sunday in the middle of a snowstorm. I had never seen so much snow in my life, and the taxi driver laughed when I tried to take a photo of every street. Since then I have explored the Old Town, opened a bank account and bought a transport card, which was much cheaper than I expected.\n\nWhat has surprised me most is how quiet the city is. People don't talk loudly on buses, and everyone waits patiently at traffic lights, even when there are no cars!\n\nI've already made a few friends. My flatmate is from Portugal and she's studying journalism like me, so we often cook together and compare our lectures. On Wednesday we went to a welcome party organised by the university and I met students from all over Europe.\n\nNext weekend we're going to Trakai to see the castle on the lake. Apparently the lake is completely frozen, so I'm going to walk on it if it's safe!\n\nWrite soon and tell me your news.\n\nLove,\nMatteo"},
+ {id:"p2b",part:2,min:150,max:200,title:"Racconto",task:"Write a story that begins with these words: 'I had never felt so lost before.'",points:["dove eri e cosa stavi facendo","cosa era successo prima","come è andata a finire","cosa hai imparato"],tenses:["pap","pas","pac"],
+  model:"I had never felt so lost before. It was my second day in a foreign city, it was getting dark and my phone had just died.\n\nThat morning I had left my flat full of confidence. I had decided to walk to the university instead of taking the bus, because I wanted to see the city. Everything went well until I took a wrong turn near the river. I was looking for a bridge that I had seen on the map, but every street seemed the same and all the signs were in a language I couldn't read.\n\nWhile I was standing on a corner, trying to remember the name of my street, an old woman stopped and asked me something. I didn't understand a word, so I simply showed her my student card. She smiled, took my arm and walked with me for twenty minutes, talking the whole time. When we finally arrived in front of my building, she waved and disappeared before I could thank her properly.\n\nSince that day I have always carried a paper map in my bag, but I have also learnt that kindness doesn't need a common language."},
+ {id:"p2c",part:2,min:150,max:200,title:"Un luogo che è cambiato",task:"Write a descriptive composition about a place from your childhood and how it has changed.",points:["descrivi com'era il posto","racconta cosa facevi lì","di' com'è adesso","di' cosa provi"],tenses:["used","would","pp","ps"],
+  model:"When I was a child, my grandmother lived in a small house near the hills outside Bologna, and I used to spend every summer there.\n\nThe house had a huge garden full of fruit trees, and behind it there was a field where the neighbours' children would gather every afternoon. We used to play football until it got dark, and my grandmother would call us in for dinner from the window. In the evenings the only sound was the crickets, and we would sit outside and count the stars.\n\nThe place has changed a lot since then. The field has disappeared and a car park has been built where we used to play. Most of the old neighbours have moved to the city, and the little shop that sold ice cream has closed. My grandmother's house is still there, but it looks smaller than I remember.\n\nWhen I go back now, I feel a mixture of sadness and gratitude. The place is different, but it still reminds me of the most carefree years of my life, and of the person who made them special."}
+];
+
+/* Confronto delle risposte scritte: minuscole, niente punteggiatura, contrazioni sciolte */
+function expandAlts(p){ const m=p.match(/\{([^{}]*)\}/); if(!m) return [p]; return m[1].split("|").flatMap(a=>expandAlts(p.replace(m[0],a))); }
+function normSet(t){
+  let s=" "+String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"“”()\-–—…]/g," ").replace(/\s+/g," ").trim()+" ";
+  s=s.replace(/\bwon't\b/g,"will not").replace(/\bcan't\b/g,"cannot").replace(/\bshan't\b/g,"shall not").replace(/n't\b/g," not")
+     .replace(/'m\b/g," am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will").replace(/\bcan not\b/g,"cannot");
+  let out=[s];
+  [["'s",[" is"," has"," 's"]],["'d",[" had"," would"," 'd"]]].forEach(([c,vs])=>{ if(s.includes(c)) out=out.flatMap(x=>x.includes(c)?vs.map(v=>x.split(c).join(v)):[x]); });
+  return new Set(out.map(x=>x.replace(/\s+/g," ").trim()));
+}
+function same(a,answers){ const A=normSet(a); return answers.flatMap(expandAlts).some(x=>{ for(const y of normSet(x)) if(A.has(y)) return true; return false; }); }
+const firstAlt=p=>p.replace(/\{([^{}|]*)\|?[^{}]*\}/g,"$1").replace(/\s+/g," ").trim();
+
+let wmode="con", wq=[], wi=0, wscore=0, wpending=null;
+function wPool(){ return wmode==="con"?GAPS.map((x,i)=>({k:"g"+i,i,x,t:TENSES[x[4]]})).filter(o=>inFilter(o.t.g)):TR.map((x,i)=>({k:"t"+i,i,x,t:TENSES[x[2]]})).filter(o=>inFilter(o.t.g)); }
+function renderWrite(){
+  document.querySelectorAll("#wseg button").forEach(b=>b.classList.toggle("on",b.dataset.w===wmode));
+  $("#write-chips").style.display=wmode==="txt"?"none":"";
+  if(wmode==="txt") return renderTexts();
+  /* prima gli errori aperti di questo tipo, poi il resto */
+  const pool=wPool(), errs=pool.filter(o=>srs.err[o.k]&&!srs.err[o.k].gone);
+  wq=[...shuffle(errs),...shuffle(pool.filter(o=>!errs.includes(o)))].slice(0,8); wi=0; wscore=0; wShow();
+}
+function wShow(){
+  const o=wq[wi]; if(!o){ $("#write-area").innerHTML=`<div class="empty">Nessun esercizio per questo filtro.</div>`; return; }
+  const isC=wmode==="con";
+  const prompt=isC?`<div class="ask">Scrivi il verbo giusto</div><div class="prompt sent">${esc(o.x[0]).replace("___",`<span class="blank">&nbsp;?&nbsp;</span> <span class="base">(${esc(o.x[1])})</span>`)}</div>`
+    :`<div class="ask">Traduci in inglese</div><div class="prompt">${esc(o.x[0])}</div><div class="sub" style="margin-top:6px">Suggerimento: ${esc(o.x[3])}</div>`;
+  $("#write-area").innerHTML=`<div class="meta"><span>${wi+1} di ${wq.length}</span><span>Giuste: <b>${wscore}</b></span></div>
+    <div class="qbar"><i style="width:${wi/wq.length*100}%"></i></div>
+    <div class="q" style="--c:${o.t.c}">${prompt}
+      <form id="wform" class="wform" autocomplete="off"><${isC?"input":"textarea rows=\"2\""} id="wans" class="wans" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${isC?"es. has lived":"Scrivi la frase in inglese"}" aria-label="La tua risposta">${isC?"":"</textarea>"}
+      <button class="primary" id="wcheck">Controlla</button></form>
+      <div class="feedback" id="wfb"></div></div>
+    <button class="primary" id="wnext" style="margin-top:12px;display:none">${wi+1<wq.length?"Avanti":"Vedi risultato"}</button>`;
+  setTimeout(()=>{ const a=$("#wans"); if(a) a.focus({preventScroll:true}); },60);
+}
+function wFeedback(o,ok,mine){
+  const isC=wmode==="con", right=isC?o.x[2]:firstAlt(o.x[1][0]), full=isC?o.x[0].replace("___",o.x[2]):right;
+  const fb=$("#wfb"); fb.classList.add("show"); fb.style.setProperty("--c",o.t.c);
+  fb.innerHTML=(ok?"✅ Giusto! ":"❌ ")+`<b>${esc(o.t.name)}</b><br><span style="color:var(--muted)">${esc(full)}</span>`+
+    (!ok&&!isC?`<div class="sub" style="margin-top:8px">Hai scritto: <i>${esc(mine)}</i><br>Se la tua frase dice la stessa cosa con lo stesso tempo, può essere giusta anche lei.</div><div class="wself"><button class="ghost" data-self="ok">La mia va bene</button></div>`:"")+
+    (!ok&&o.t.warn?`<div class="warn"><span class="lbl">Occhio</span>${o.t.warn}</div>`:"");
+  speak(full);
+}
+$("#v-write").addEventListener("click",e=>{
+  const w=e.target.closest("[data-w]"); if(w){ wmode=w.dataset.w; renderWrite(); return; }
+  if(e.target.closest("#wnext")){ wi++; if(wi<wq.length) wShow(); else { $("#write-area").innerHTML=`<div class="done"><div class="big">${wscore}/${wq.length}</div><p>${wscore===wq.length?"Perfetto!":"Quelle sbagliate sono nel quaderno degli errori e tornano per prime la prossima volta."}</p><button class="primary" id="wagain">Altri esercizi</button></div>`; } return; }
+  if(e.target.closest("#wagain")){ renderWrite(); return; }
+  const sf=e.target.closest("[data-self]"); if(sf&&wpending){ const o=wpending; wpending=null; wscore++; errRec(o.k,{t:o.t.id},true); if(srs.err[o.k]) { srs.err[o.k].gone=true; save(); } $("#wfb").innerHTML=`✅ Va bene, l'ho contata giusta. <b>${esc(o.t.name)}</b>`; return; }
+  const pr=e.target.closest("[data-pr]"); if(pr){ openText(pr.dataset.pr); return; }
+  if(e.target.closest("#tback")){ renderTexts(); return; }
+  if(e.target.closest("#tmodel")){ const m=$("#tmod"); m.hidden=!m.hidden; e.target.closest("#tmodel").textContent=m.hidden?"Vedi un esempio":"Nascondi l'esempio"; return; }
+  const sp=e.target.closest(".say"); if(sp){ speak(sp.dataset.say); return; }
+});
+$("#v-write").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&e.target.id==="wans"&&e.target.tagName==="TEXTAREA"){ e.preventDefault(); const f=$("#wform"); if(f.requestSubmit) f.requestSubmit(); else $("#wcheck").click(); } });
+$("#v-write").addEventListener("submit",e=>{
+  if(e.target.id!=="wform") return; e.preventDefault();
+  const o=wq[wi], a=$("#wans"), mine=a.value.trim(); if(!mine||a.readOnly) return;
+  const ok=wmode==="con"?same(mine,[o.x[2]]):same(mine,o.x[1]);
+  a.readOnly=true; a.classList.add(ok?"right":"wrong"); $("#wcheck").style.display="none";
+  if(ok) wscore++; errRec(o.k,{t:o.t.id},ok); if(o.k[0]==="g"&&TENSES[o.x[4]]) bumpTense(o.x[4],ok);
+  wpending=ok?null:o; wFeedback(o,ok,mine); $("#wnext").style.display="block";
+});
+
+/* Testo B2: contaparole, tempi che stai usando (stima), bozza salvata */
+const IRR="went|saw|was|were|did|made|took|got|came|felt|left|met|found|thought|told|said|bought|spent|lost|knew|gave|began|wrote|ran|sat|stood|heard|kept|brought|became|chose|forgot|fell|flew|grew|paid|put|read|sold|sent|slept|spoke|taught|understood|woke|won|wore";
+const PART="been|done|gone|seen|made|had|taken|got|gotten|written|known|met|lost|found|left|felt|spent|bought|come|become|begun|thought|told|said|heard|kept|read|run|won|given|eaten|drunk|chosen|forgotten|flown|grown|paid|put|sold|sent|slept|spoken|taught|understood|woken|worn|broken|driven|fallen|ridden|sung|swum|stolen|shown|built|learnt|learned|decided|\\w+ed";
+const DET=[
+ ["ppc",new RegExp(`\\b(have|has|i've|you've|we've|they've)\\s+(\\w+\\s+)?been\\s+\\w+ing\\b`,"i")],
+ ["pp",new RegExp(`\\b(have|has|i've|you've|we've|they've|haven't|hasn't)\\s+(never\\s+|already\\s+|just\\s+|ever\\s+|not\\s+|recently\\s+|always\\s+)?(${PART})\\b`,"i")],
+ ["papc",/\b(had|i'd|we'd|they'd|she'd|he'd)\s+(\w+\s+)?been\s+\w+ing\b/i],
+ ["pap",new RegExp(`\\b(had|hadn't)\\s+(never\\s+|already\\s+|just\\s+|not\\s+)?(${PART})\\b`,"i")],
+ ["pac",/\b(was|were|wasn't|weren't)\s+\w+ing\b/i],
+ ["going",/\b(am|is|are|i'm|you're|we're|they're|he's|she's|it's)\s+(not\s+)?going\s+to\b/i],
+ ["pc",/\b(am|is|are|i'm|you're|we're|they're|he's|she's|it's|isn't|aren't)\s+(not\s+|still\s+|always\s+|now\s+)?(?!going\b)\w+ing\b/i],
+ ["pcf",/\b(am|is|are|i'm|you're|we're|they're|he's|she's)\s+\w+ing\b[^.!?]*\b(tomorrow|tonight|next|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday)|in (january|february|march|april|may|june|july|august|september|october|november|december)|on \d)|\b(tomorrow|tonight|next \w+|this (evening|weekend|afternoon))\b[^.!?]*\b(am|is|are|i'm|you're|we're|they're|he's|she's)\s+\w+ing\b/i],
+ ["will",/\b(will|won't|i'll|you'll|we'll|they'll|he'll|she'll|it'll)\b/i],
+ ["used",/\bused\s+to\b/i],
+ ["would",/\b(would|i'd|we'd|they'd)\s+(?!like|love|prefer|be grateful|appreciate|rather)\w+/i],
+ ["c2",/\bif\b[^.!?]*\b\w+ed\b[^.!?]*\bwould\b|\bif\b[^.!?]*\b(were|had|was|knew|could)\b[^.!?]*\b(would|'d)\b|\b(would|'d)\b[^.!?]*\bif\b[^.!?]*\b(\w+ed|were|had|knew)\b/i],
+ ["c3",/\bif\b[^.!?]*\bhad\b[^.!?]*\b(would|wouldn't)\s+have\b|\b(would|wouldn't)\s+have\b[^.!?]*\bif\b[^.!?]*\bhad\b/i],
+ ["pas",new RegExp(`\\b(yesterday|ago|last (week|year|night|month|summer|sunday|monday))\\b|(^|[^'])\\b(i|you|we|they|he|she|it)\\s+(${IRR}|\\w+ed)\\b`,"i")],
+ ["ps",/\b(i|you|we|they)\s+(usually\s+|often\s+|always\s+|never\s+|sometimes\s+)?(live|work|study|like|love|think|know|want|need|go|have|believe|feel|hope)\b|\b(he|she|it)\s+(usually\s+|often\s+)?(?!was\b|has\b|is\b|does\b|this\b|always\b|sometimes\b)\w+s\b/i]
+];
+const wc=t=>(t.trim().match(/[A-Za-zÀ-ÿ0-9'’-]+/g)||[]).length;
+function renderTexts(){
+  $("#write-area").innerHTML=`<p class="sub" style="margin:4px 0 12px">Come nella prova scritta di LanguageCert B2 Communicator: la <b>parte 1</b> è un testo formale (100–150 parole), la <b>parte 2</b> uno informale, come una lettera o un racconto (150–200 parole).</p>
+   <div class="plist">${PROMPTS.map(p=>{ const d=srs.wr[p.id], n=d?wc(d.t||""):0; return `<button class="pitem" data-pr="${p.id}"><span class="pp">Parte ${p.part}</span><b>${esc(p.title)}</b><small>${n?`Bozza: ${n} parole`:`${p.min}–${p.max} parole`}</small></button>`; }).join("")}</div>`;
+}
+function openText(id){
+  const p=PROMPTS.find(x=>x.id===id); if(!p) return; const d=srs.wr[id]||{t:""};
+  $("#write-area").innerHTML=`<button class="tback" id="tback">‹ Tutti i testi</button>
+   <div class="q"><span class="tag">Parte ${p.part} · ${p.min}–${p.max} parole</span><div class="prompt" style="font-size:17px;margin-top:6px">${esc(p.task)}</div>
+    <div class="sub" style="margin-top:10px">Nel testo devi:</div><ul class="pts">${p.points.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="sub">Tempi utili: ${p.tenses.map(t=>`<b>${esc(TENSES[t].name)}</b>`).join(", ")}</div></div>
+   <textarea id="ttext" class="ttext" rows="10" spellcheck="true" lang="en" placeholder="Scrivi qui il tuo testo in inglese…">${esc(d.t||"")}</textarea>
+   <div class="tcount" id="tcount"></div>
+   <div class="tdet" id="tdet"></div>
+   <button class="ghost" id="tmodel">Vedi un esempio</button>
+   <div class="tmod" id="tmod" hidden><button class="say" data-say="${esc(p.model)}" aria-label="Ascolta l'esempio">${SPK}</button>${esc(p.model).replace(/\n/g,"<br>")}</div>`;
+  const ta=$("#ttext"); let tm=0;
+  const upd=()=>{ const t=ta.value, n=wc(t), c=n<p.min?"low":n>p.max?"high":"ok";
+    $("#tcount").className="tcount "+c; $("#tcount").textContent=`${n} parole · ${c==="ok"?"lunghezza giusta":c==="low"?`ne mancano ${p.min-n}`:`${n-p.max} di troppo`}`;
+    const sents=t.split(/(?<=[.!?])\s+|\n+/); const found=new Set(); DET.forEach(([id,re])=>{ if(sents.some(s=>re.test(s))) found.add(id); });
+    if(found.has("pcf")) found.delete("pc"); if(found.has("c2")||found.has("c3")) found.delete("would");
+    const want=p.tenses;
+    $("#tdet").innerHTML=n<12?`<span class="sub">Mentre scrivi, qui vedi quali tempi stai usando.</span>`:
+      `<span class="sub">Tempi che sembri usare (è una stima, non un correttore):</span><div class="tchips">${want.map(id=>`<span class="tc ${found.has(id)?"y":"n"}">${found.has(id)?"✓":"○"} ${esc(TENSES[id].name)}</span>`).join("")}${[...found].filter(id=>!want.includes(id)).map(id=>`<span class="tc x">${esc(TENSES[id].name)}</span>`).join("")}</div>`;
+    clearTimeout(tm); tm=setTimeout(()=>{ srs.wr[id]={t,at:Date.now()}; save(); },500); };
+  ta.addEventListener("input",upd); upd();
+}
+
+/* Quaderno degli errori nella scheda Quiz */
+function errQ(e){ const k=e.k;
+  if(k[0]==="g"){ const x=GAPS[+k.slice(1)]; return x?{type:"gap",x,t:TENSES[x[4]],opts:shuffle([x[2],...x[3]])}:null; }
+  if(k[0]==="t") return null;
+  const [type,uid]=k.split(":"), u=USES.find(v=>v.id===uid); if(!u||(type!=="which"&&type!=="use")) return null;
+  return {type,u,t:u.t,opts:shuffle([u.t,...tenseDistractors(u.t)])}; }
+function errBox(){
+  const el=$("#err-box"); if(!el) return; const open=errOpen();
+  if(!open.length){ el.innerHTML=""; return; }
+  const by={}; open.forEach(e=>{ const t=TENSES[e.t]; if(t)(by[t.id]=by[t.id]||{t,n:0}).n++; });
+  el.innerHTML=`<details class="errb"><summary><span><b>Quaderno degli errori</b><small>${open.length} ${open.length===1?"domanda sbagliata":"domande sbagliate"}: escono dopo due risposte giuste di fila</small></span><button class="go" data-go="err">Rifalle</button></summary>
+    <div class="tchips">${Object.values(by).sort((a,b)=>b.n-a.n).map(o=>`<span class="tc" style="--c:${o.t.c}">${esc(o.t.name)} · ${o.n}</span>`).join("")}</div>
+    <p class="sub" style="margin:8px 0 0">Gli errori di <b>Scrivi</b> tornano per primi anche lì.</p></details>`;
+}
+function startErrQuiz(){
+  const qs=shuffle(errOpen()).map(errQ).filter(Boolean).slice(0,10);
+  if(!qs.length){ view="write"; document.querySelector('.tab[data-v="write"]').click(); return; }
+  quiz=qs; qi=0; score=0; wrongs=[]; showQ(); errBox();
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(!g) return; e.preventDefault(); e.stopPropagation();
+  if(g.dataset.go==="cards"){ document.querySelector('.tab[data-v="cards"]').click(); return; }
+  if(g.dataset.go==="err"){ document.querySelector('.tab[data-v="quiz"]').click(); startErrQuiz(); }
+},true);
+
+/* ================= SINCRONIZZAZIONE (Supabase, accesso con Google) ================= */
+window.tvSync=(()=>{
+  const URL_="https://nesozulkxioahnqfgqvt.supabase.co", KEYP="sb_publishable_YZne7hPWdSltL6C-Ffbusg_w5dZAISb", AK="tempi-auth";
+  let auth=null, timer=0, state="off", last=0;
+  try{ auth=JSON.parse(localStorage.getItem(AK)||"null"); }catch(e){}
+  const keep=()=>{ try{ auth?localStorage.setItem(AK,JSON.stringify(auth)):localStorage.removeItem(AK); }catch(e){} };
+  const jwt=t=>{ try{ return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); }catch(e){ return {}; } };
+  /* ritorno dall'accesso con Google: il token arriva nell'indirizzo */
+  if(/access_token=/.test(location.hash)){ const h=new URLSearchParams(location.hash.slice(1)), at=h.get("access_token");
+    if(at){ const j=jwt(at); auth={at,rt:h.get("refresh_token"),exp:Date.now()+(+h.get("expires_in")||3600)*1000,uid:j.sub,email:j.email||""}; keep(); }
+    history.replaceState(null,"",location.pathname+location.search); }
+  async function token(){ if(!auth) return null; if(Date.now()<auth.exp-60000) return auth.at;
+    const r=await fetch(URL_+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEYP,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:auth.rt})});
+    if(!r.ok){ if(r.status===400||r.status===401){ auth=null; keep(); ui(); } throw new Error("token "+r.status); }
+    const d=await r.json(); auth.at=d.access_token; auth.rt=d.refresh_token||auth.rt; auth.exp=Date.now()+(d.expires_in||3600)*1000; keep(); return auth.at; }
+  const doc=()=>({v:1,prog,srs,ts:Date.now()});
+  function merge(r){ if(!r||typeof r!=="object") return false; let ch=false; const rp=r.prog||{}, rs=r.srs||{};
+    const ids=new Set([...Object.keys(rp),...Object.keys(prog)]);
+    ids.forEach(id=>{ const ta=srs.at[id]||0, tb=(rs.at||{})[id]||0;
+      if(tb>ta||(prog[id]===undefined&&rp[id]!==undefined)){ if(prog[id]!==rp[id]||srs.due[id]!==(rs.due||{})[id]) ch=true; prog[id]=rp[id]; if((rs.due||{})[id]) srs.due[id]=rs.due[id]; srs.at[id]=tb; } });
+    ["err","wr"].forEach(k=>{ const o=rs[k]||{}; for(const x in o){ const a=srs[k][x], b=o[x]; if(b&&(!a||(b.at||0)>(a.at||0))){ srs[k][x]=b; ch=true; } } });
+    return ch; }
+  async function pull(){ const t=await token(); if(!t) return;
+    const r=await fetch(URL_+"/rest/v1/tempi_data?select=data&user_id=eq."+auth.uid,{headers:{apikey:KEYP,Authorization:"Bearer "+t}});
+    if(!r.ok) throw new Error("pull "+r.status); const rows=await r.json(); const d=rows[0]&&rows[0].data;
+    if(d&&merge(d)){ try{ localStorage.setItem(KEY,JSON.stringify(prog)); localStorage.setItem(SKEY,JSON.stringify(srs)); }catch(e){} renderProgress(); if(view==="learn") renderLearn(); }
+    return !!d; }
+  async function push(){ const t=await token(); if(!t) return;
+    const r=await fetch(URL_+"/rest/v1/tempi_data?on_conflict=user_id",{method:"POST",headers:{apikey:KEYP,Authorization:"Bearer "+t,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:auth.uid,data:doc(),updated_at:new Date().toISOString()})});
+    if(!r.ok) throw new Error("push "+r.status); }
+  async function run(){ if(!auth||!navigator.onLine){ ui(); return; } state="busy"; ui();
+    try{ await pull(); await push(); last=Date.now(); state="ok"; }catch(e){ state="err"; } ui(); }
+  function dirty(){ if(!auth) return; clearTimeout(timer); timer=setTimeout(run,2500); }
+  function login(){ location.href=URL_+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.origin+location.pathname); }
+  function logout(){ auth=null; keep(); state="off"; ui(); }
+  function ui(){ const el=$("#acct"); if(!el) return;
+    if(!auth){ el.innerHTML=`<div class="acc"><div><b>Salva i progressi online</b><small>Accedi con Google: ritrovi ripasso, errori e bozze su ogni telefono.</small></div><button class="go" id="tvlogin">Accedi</button></div>`; return; }
+    const msg=state==="busy"?"Sincronizzo…":state==="err"?"Non riesco a sincronizzare: riprovo appena torni online":last?"Progressi salvati online":"Accesso fatto";
+    el.innerHTML=`<div class="acc"><div><b>${esc(auth.email||"Account Google")}</b><small class="${state==="err"?"bad":""}">${msg}</small></div><button class="go ghosty" id="tvsync">Sincronizza</button></div><button class="reset" id="tvlogout" style="margin-top:6px">Esci dall'account</button>`; }
+  document.addEventListener("click",e=>{ if(e.target.closest("#tvlogin")) login(); else if(e.target.closest("#tvsync")) run(); else if(e.target.closest("#tvlogout")) logout(); });
+  addEventListener("online",run); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-last>60000) run(); });
+  ui(); if(auth) run();
+  return {dirty,run};
+})();
 </script>
 </body>
 </html>
