@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tempi Verbali</title>
-<meta name="description" content="I tempi verbali inglesi divisi per situazione d'uso, con flashcard, quiz ed esercizi di scrittura.">
+<meta name="description" content="I tempi verbali inglesi e spagnoli divisi per situazione d'uso, con flashcard, quiz ed esercizi di scrittura.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F6F5F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
@@ -249,24 +249,25 @@ details.how[open]{padding-bottom:12px}
     <button class="install" id="install"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Installa</button>
   </header>
 
+  <div class="seg" id="langseg" style="margin:0 0 12px"><button data-l="en">English</button><button data-l="es">Español</button></div>
   <div class="progress" id="progress"></div>
 
   <section class="view" id="v-learn">
     <details class="how">
       <summary>Come sceglierli in fretta ▾</summary>
-      <p style="margin:0 0 8px;font-size:14px"><b>La regola d'oro</b></p>
+      <div id="golden"><p style="margin:0 0 8px;font-size:14px"><b>La regola d'oro</b></p>
       <div class="cmp" style="--c:var(--accent);margin:0 0 12px">
         <div class="row"><span><b>Simple</b> = il fatto, l'abitudine, il tutto</span><span>I work · I worked</span></div>
         <div class="row"><span><b>Continuous</b> (-ing) = azione in svolgimento, durata</span><span>I'm working · I was working</span></div>
         <div class="row"><span><b>Perfect</b> (have + participio) = guardo indietro da un momento</span><span>I've worked · I had worked</span></div>
       </div>
-      <p style="margin:0 0 6px;font-size:14px"><b>Le domande da farti</b></p>
+      <p style="margin:0 0 6px;font-size:14px"><b>Le domande da farti</b></p></div>
       <div class="scroll"><table class="tbl" id="questions"></table></div>
     </details>
     <div class="chips" id="learn-chips"></div>
     <div id="learn-list"></div>
     <details class="how" style="margin-top:18px">
-      <summary>Tabella delle forme (he / work) ▾</summary>
+      <summary id="forms-sum">Tabella delle forme (he / work) ▾</summary>
       <div class="scroll"><table class="tbl" id="forms"></table></div>
     </details>
     <div class="acct" id="acct"></div>
@@ -299,11 +300,14 @@ details.how[open]{padding-bottom:12px}
   <button class="tab" data-v="write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Scrivi</button>
 </div></nav>
 
+<script src="es.js"></script>
 <script>
+/* Lingua del corso: "en" (predefinita) o "es". Gli id dei tempi spagnoli iniziano con "es-", quindi i progressi non si mescolano. */
+const LANG=(()=>{ try{ return localStorage.getItem("tempi-lang")==="es"&&window.ES?"es":"en"; }catch(e){ return "en"; } })(), LP=LANG==="es"?"es:":"";
 /* ================= DATI =================
    Ogni situazione contiene dei tempi; ogni tempo ha forma, usi (con esempio), "occhio" e confronti.
    Negli esempi le parti tra [ ] vengono evidenziate. */
-const GROUPS = [
+let GROUPS = [
  {k:"Abitudini e verità", n:"1", title:"Abitudini, routine e verità generali", desc:"Cose che si ripetono, sempre vere o stabili", c:"#0F766E", t:[
   {id:"ps", name:"Present Simple", it:"presente semplice",
    form:"I/you/we/they <b>work</b> · he/she/it <b>works</b> · <b>don't/doesn't</b> + verbo · <b>Do/Does</b> … + verbo?",
@@ -447,7 +451,7 @@ const GROUPS = [
 ];
 
 /* Esercizi a completamento: [frase con ___, verbo base, giusta, sbagliate x3, id tempo] */
-const GAPS = [
+let GAPS = [
  ["Water ___ at 100 °C.","boil","boils",["is boiling","boiled","has boiled"],"ps"],
  ["I usually ___ at seven.","get up","get up",["am getting up","got up","have got up"],"ps"],
  ["___ jazz?","you / like","Do you like",["Are you liking","Have you liked","Does you like"],"ps"],
@@ -500,7 +504,7 @@ const GAPS = [
  ["I wish you ___ shouting!","stop","would stop",["stop","will stop","are stopping"],"wish"]
 ];
 
-const QUESTIONS = [
+let QUESTIONS = [
  ["È un'abitudine, una verità, una situazione stabile?","Present Simple"],
  ["Sta succedendo adesso o è temporaneo?","Present Continuous"],
  ["È finito e so (o dico) quando?","Past Simple"],
@@ -512,7 +516,7 @@ const QUESTIONS = [
  ["È in agenda, con orario o persone coinvolte?","Present Continuous"],
  ["È un'ipotesi irreale?","past / past perfect + would"]
 ];
-const FORMS = [
+let FORMS = [
  ["Present Simple","works","doesn't work","Does he work?"],
  ["Present Continuous","is working","isn't working","Is he working?"],
  ["Present Perfect","has worked","hasn't worked","Has he worked?"],
@@ -526,6 +530,8 @@ const FORMS = [
  ["Future Continuous","will be working","won't be working","Will he be working?"],
  ["Future Perfect","will have worked","won't have worked","Will he have worked?"]
 ];
+
+if(LANG==="es"){ GROUPS=ES.GROUPS; GAPS=ES.GAPS; QUESTIONS=ES.QUESTIONS; FORMS=ES.FORMS; }
 
 /* ================= MODELLO ================= */
 const TENSES={}, USES=[];
@@ -548,7 +554,8 @@ const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(prog)); localStora
 const box=u=>prog[u.id]||0;
 const isDue=u=>box(u)>0&&(srs.due[u.id]||"")<=today();
 const dueCount=()=>USES.filter(isDue).length;
-const errOpen=()=>Object.values(srs.err).filter(x=>x&&!x.gone);
+const inLang=x=>String(x.t||"").startsWith("es-")===(LANG==="es");
+const errOpen=()=>Object.values(srs.err).filter(x=>x&&!x.gone&&inLang(x));
 function putBox(id,b){ prog[id]=Math.max(0,Math.min(5,b)); srs.due[id]=addDays(INT[prog[id]]); srs.at[id]=Date.now(); }
 function setBox(u,b){ putBox(u.id,b); save(); renderProgress(); }
 function bumpTense(id,ok){ USES.filter(u=>u.t.id===id).forEach(u=>putBox(u.id,box(u)+(ok?1:-1))); save(); renderProgress(); }
@@ -570,10 +577,10 @@ const CHEV=`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 let voice=null;
 function pickVoice(){ if(!("speechSynthesis" in window)) return; const vs=speechSynthesis.getVoices();
-  voice=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }
+  voice=vs.find(v=>(LANG==="es"?/es[-_]ES/i:/en[-_]GB/i).test(v.lang))||vs.find(v=>(LANG==="es"?/^es/i:/^en/i).test(v.lang))||null; }
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
 function speak(text){ if(!("speechSynthesis" in window)) return; speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.lang=voice?voice.lang:"en-GB"; if(voice) u.voice=voice; u.rate=.92; speechSynthesis.speak(u); }
+  const u=new SpeechSynthesisUtterance(text); u.lang=voice?voice.lang:(LANG==="es"?"es-ES":"en-GB"); if(voice) u.voice=voice; u.rate=.92; speechSynthesis.speak(u); }
 
 /* ================= FILTRO SITUAZIONI ================= */
 let filterG=-1, view="learn";
@@ -739,7 +746,7 @@ $("#quiz-area").addEventListener("click",e=>{
     const q=quiz[qi], pick=q.opts[+o.dataset.i], ok=isRight(q,pick);
     document.querySelectorAll(".opt").forEach((b,i)=>{ b.disabled=true; if(isRight(q,q.opts[i])) b.classList.add("right"); });
     if(!ok){ o.classList.add("wrong"); wrongs.push(q); } else score++;
-    errRec(q.type==="gap"?"g"+GAPS.indexOf(q.x):q.type+":"+q.u.id,{t:q.t.id},ok);
+    errRec(q.type==="gap"?LP+"g"+GAPS.indexOf(q.x):q.type+":"+q.u.id,{t:q.t.id},ok);
     if(q.u) setBox(q.u, ok?box(q.u)+1:0); else bumpTense(q.t.id, ok);
     let expl, full;
     if(q.type==="gap"){ full=q.x[0].replace("___",q.x[2]); expl=`<b>${esc(q.t.name)}</b><br><span style="color:var(--muted)">${esc(full)}</span>`; }
@@ -774,11 +781,21 @@ renderChips(); renderProgress(); renderLearn();
 
 /* ================= PWA ================= */
 // scorciatoie dell'icona (tieni premuto): ?v=cards / ?v=quiz
+document.querySelectorAll("#langseg button").forEach(b=>{ b.classList.toggle("on",b.dataset.l===LANG);
+  b.addEventListener("click",()=>{ if(b.dataset.l===LANG) return; try{ localStorage.setItem("tempi-lang",b.dataset.l); }catch(e){} location.href=location.pathname; }); });
+if(LANG==="es"){
+  $("#golden").innerHTML=ES.GOLDEN;
+  $("#forms-sum").textContent="Tabella delle forme (él / trabajar) ▾";
+  const tx=document.querySelector('#wseg [data-w="txt"]'); if(tx) tx.remove();
+  document.documentElement.setAttribute("data-lang","es");
+}
 const startV=new URLSearchParams(location.search).get("v");
 if(startV){ const t=document.querySelector(`.tab[data-v="${startV}"]`); if(t) t.click(); }
 $("#reset").addEventListener("click",()=>{
-  if(!confirm("Vuoi davvero azzerare tutti i progressi?")) return;
-  prog={}; srs={due:{},at:{},err:{},wr:srs.wr}; save(); renderProgress(); renderLearn();
+  if(!confirm(LANG==="es"?"Vuoi davvero azzerare i progressi di spagnolo?":"Vuoi davvero azzerare i progressi di inglese?")) return;
+  const mine=id=>String(id).startsWith("es-")===(LANG==="es");
+  Object.keys(prog).filter(mine).forEach(id=>{ delete prog[id]; delete srs.due[id]; delete srs.at[id]; });
+  Object.keys(srs.err).forEach(k=>{ if(inLang(srs.err[k]||{})) delete srs.err[k]; }); save(); renderProgress(); renderLearn();
 });
 
 // Service worker: offline + aggiornamenti
@@ -825,7 +842,7 @@ btn.addEventListener("click",async()=>{
 <script>
 /* ================= SCRIVI: coniuga, traduci, testo B2 ================= */
 /* Traduzioni: le parti {a|b} sono alternative accettate, {a |} vuol dire "facoltativo" */
-const TR=[
+let TR=[
  ["Vivo a Bologna da tre anni.",["I {'ve|have} {lived|been living} in Bologna for three years"],"pp","live · for"],
  ["Stavo cucinando quando hai chiamato.",["I was cooking when you {called|rang|phoned}"],"pac","cook · call"],
  ["Quando sono arrivato, il treno era già partito.",["When I {arrived|got there|got to the station} the train had already left","The train had already left when I {arrived|got there}"],"pap","arrive · leave"],
@@ -852,7 +869,7 @@ const TR=[
  ["Quando l'ho conosciuto, viveva già a Londra.",["When I met him he was already living in London","When I met him he already lived in London","He was already living in London when I met him"],"pac","meet · live"]
 ];
 /* Testi in stile LanguageCert B2 Communicator: Parte 1 formale (100-150 parole), Parte 2 informale (150-200) */
-const PROMPTS=[
+let PROMPTS=[
  {id:"p1a",part:1,min:100,max:150,title:"Email all'ufficio Erasmus",task:"You are going to spend a semester at a university abroad. Write an email to the international office.",points:["presentati e di' da dove vieni","di' quando arrivi","chiedi informazioni sull'alloggio","chiedi della settimana di orientamento"],tenses:["ps","pcf","will","pp"],
   model:"Dear Sir or Madam,\n\nMy name is Matteo and I am a Master's student at the University of Bologna. I have been selected for the Erasmus programme and I am writing to ask for some information before my arrival.\n\nI am arriving in Vilnius on 1st February and I will stay until the end of July. I have not found accommodation yet, so I would be grateful if you could tell me whether the university offers rooms in a student residence, and how much they cost per month.\n\nI would also like to know when the orientation week starts and whether I need to register in advance. I have already sent my Learning Agreement, but please let me know if any other documents are required.\n\nThank you in advance for your help. I look forward to hearing from you.\n\nYours faithfully,\nMatteo"},
  {id:"p1b",part:1,min:100,max:150,title:"Reclamo alla compagnia aerea",task:"Your suitcase did not arrive after a flight. Write an email to the airline's customer service.",points:["racconta cosa è successo","di' cosa hai già fatto","spiega il problema che ti crea","di' cosa ti aspetti"],tenses:["pas","pac","pp","will"],
@@ -867,10 +884,12 @@ const PROMPTS=[
   model:"When I was a child, my grandmother lived in a small house near the hills outside Bologna, and I used to spend every summer there.\n\nThe house had a huge garden full of fruit trees, and behind it there was a field where the neighbours' children would gather every afternoon. We used to play football until it got dark, and my grandmother would call us in for dinner from the window. In the evenings the only sound was the crickets, and we would sit outside and count the stars.\n\nThe place has changed a lot since then. The field has disappeared and a car park has been built where we used to play. Most of the old neighbours have moved to the city, and the little shop that sold ice cream has closed. My grandmother's house is still there, but it looks smaller than I remember.\n\nWhen I go back now, I feel a mixture of sadness and gratitude. The place is different, but it still reminds me of the most carefree years of my life, and of the person who made them special."}
 ];
 
+if(LANG==="es"){ TR=ES.TR; PROMPTS=[]; }
+
 /* Confronto delle risposte scritte: minuscole, niente punteggiatura, contrazioni sciolte */
 function expandAlts(p){ const m=p.match(/\{([^{}]*)\}/); if(!m) return [p]; return m[1].split("|").flatMap(a=>expandAlts(p.replace(m[0],a))); }
 function normSet(t){
-  let s=" "+String(t).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"“”()\-–—…]/g," ").replace(/\s+/g," ").trim()+" ";
+  let s=" "+String(t).normalize("NFC").toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"“”()\-–—…¿¡«»]/g," ").replace(/\s+/g," ").trim()+" ";
   s=s.replace(/\bwon't\b/g,"will not").replace(/\bcan't\b/g,"cannot").replace(/\bshan't\b/g,"shall not").replace(/n't\b/g," not")
      .replace(/'m\b/g," am").replace(/'re\b/g," are").replace(/'ve\b/g," have").replace(/'ll\b/g," will").replace(/\bcan not\b/g,"cannot");
   let out=[s];
@@ -881,7 +900,7 @@ function same(a,answers){ const A=normSet(a); return answers.flatMap(expandAlts)
 const firstAlt=p=>p.replace(/\{([^{}|]*)\|?[^{}]*\}/g,"$1").replace(/\s+/g," ").trim();
 
 let wmode="con", wq=[], wi=0, wscore=0, wpending=null;
-function wPool(){ return wmode==="con"?GAPS.map((x,i)=>({k:"g"+i,i,x,t:TENSES[x[4]]})).filter(o=>inFilter(o.t.g)):TR.map((x,i)=>({k:"t"+i,i,x,t:TENSES[x[2]]})).filter(o=>inFilter(o.t.g)); }
+function wPool(){ return wmode==="con"?GAPS.map((x,i)=>({k:LP+"g"+i,i,x,t:TENSES[x[4]]})).filter(o=>inFilter(o.t.g)):TR.map((x,i)=>({k:LP+"t"+i,i,x,t:TENSES[x[2]]})).filter(o=>inFilter(o.t.g)); }
 function renderWrite(){
   document.querySelectorAll("#wseg button").forEach(b=>b.classList.toggle("on",b.dataset.w===wmode));
   $("#write-chips").style.display=wmode==="txt"?"none":"";
@@ -895,11 +914,11 @@ function wShow(){
   const o=wq[wi]; if(!o){ $("#write-area").innerHTML=`<div class="empty">Nessun esercizio per questo filtro.</div>`; return; }
   const isC=wmode==="con";
   const prompt=isC?`<div class="ask">Scrivi il verbo giusto</div><div class="prompt sent">${esc(o.x[0]).replace("___",`<span class="blank">&nbsp;?&nbsp;</span> <span class="base">(${esc(o.x[1])})</span>`)}</div>`
-    :`<div class="ask">Traduci in inglese</div><div class="prompt">${esc(o.x[0])}</div><div class="sub" style="margin-top:6px">Suggerimento: ${esc(o.x[3])}</div>`;
+    :`<div class="ask">Traduci in ${LANG==="es"?"spagnolo":"inglese"}</div><div class="prompt">${esc(o.x[0])}</div><div class="sub" style="margin-top:6px">Suggerimento: ${esc(o.x[3])}</div>`;
   $("#write-area").innerHTML=`<div class="meta"><span>${wi+1} di ${wq.length}</span><span>Giuste: <b>${wscore}</b></span></div>
     <div class="qbar"><i style="width:${wi/wq.length*100}%"></i></div>
     <div class="q" style="--c:${o.t.c}">${prompt}
-      <form id="wform" class="wform" autocomplete="off"><${isC?"input":"textarea rows=\"2\""} id="wans" class="wans" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${isC?"es. has lived":"Scrivi la frase in inglese"}" aria-label="La tua risposta">${isC?"":"</textarea>"}
+      <form id="wform" class="wform" autocomplete="off"><${isC?"input":"textarea rows=\"2\""} id="wans" class="wans" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${isC?(LANG==="es"?"es. ha comido":"es. has lived"):(LANG==="es"?"Scrivi la frase in spagnolo":"Scrivi la frase in inglese")}" aria-label="La tua risposta">${isC?"":"</textarea>"}
       <button class="primary" id="wcheck">Controlla</button></form>
       <div class="feedback" id="wfb"></div></div>
     <button class="primary" id="wnext" style="margin-top:12px;display:none">${wi+1<wq.length?"Avanti":"Vedi risultato"}</button>`;
@@ -929,7 +948,7 @@ $("#v-write").addEventListener("submit",e=>{
   const o=wq[wi], a=$("#wans"), mine=a.value.trim(); if(!mine||a.readOnly) return;
   const ok=wmode==="con"?same(mine,[o.x[2]]):same(mine,o.x[1]);
   a.readOnly=true; a.classList.add(ok?"right":"wrong"); $("#wcheck").style.display="none";
-  if(ok) wscore++; errRec(o.k,{t:o.t.id},ok); if(o.k[0]==="g"&&TENSES[o.x[4]]) bumpTense(o.x[4],ok);
+  if(ok) wscore++; errRec(o.k,{t:o.t.id},ok); if(o.k.replace(/^es:/,"")[0]==="g"&&TENSES[o.x[4]]) bumpTense(o.x[4],ok);
   wpending=ok?null:o; wFeedback(o,ok,mine); $("#wnext").style.display="block";
 });
 
@@ -961,7 +980,7 @@ function prShow(res){ const u=prq[pri]; if(!u){ $("#write-area").innerHTML=`<div
     ${res?`<button class="primary" id="prnext" style="margin-top:12px">${pri+1<prq.length?"Avanti":"Fine"}</button>`:""}`; }
 function prListen(){ if(prBusy||!SR) return; const u=prq[pri], t=plain(u.en); let heard="", done=false;
   try{ speechSynthesis.cancel(); }catch(e){}
-  prRec=new SR(); prRec.lang="en-GB"; prRec.interimResults=false; prRec.maxAlternatives=3; prRec.continuous=false;
+  prRec=new SR(); prRec.lang=LANG==="es"?"es-ES":"en-GB"; prRec.interimResults=false; prRec.maxAlternatives=3; prRec.continuous=false;
   prRec.onresult=e=>{ const alts=[...e.results[0]].map(a=>a.transcript); let best=alts[0]||"", bs=-1; alts.forEach(a=>{ const sc=prMatch(t,a).score; if(sc>bs){ bs=sc; best=a; } }); heard=best; };
   prRec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("Consenti l'uso del microfono per esercitarti con la pronuncia"); else if(e.error==="no-speech") toast("Non ho sentito nulla: riprova"); };
   prRec.onend=()=>{ if(done) return; done=true; prBusy=false; if(heard) prShow({heard,m:prMatch(t,heard)}); else prShow(); };
@@ -1020,7 +1039,7 @@ function openText(id){
 }
 
 /* Quaderno degli errori nella scheda Quiz */
-function errQ(e){ const k=e.k;
+function errQ(e){ const k=String(e.k).replace(/^es:/,"");
   if(k[0]==="g"){ const x=GAPS[+k.slice(1)]; return x?{type:"gap",x,t:TENSES[x[4]],opts:shuffle([x[2],...x[3]])}:null; }
   if(k[0]==="t") return null;
   const [type,uid]=k.split(":"), u=USES.find(v=>v.id===uid); if(!u||(type!=="which"&&type!=="use")) return null;
@@ -1107,7 +1126,7 @@ window.tvRem=(()=>{
   /* per i prossimi 14 giorni: quante schede saranno da ripassare quel giorno, all'ora scelta */
   function list(){ const out=[], now=Date.now();
     for(let i=0;i<14;i++){ const d=new Date(); d.setDate(d.getDate()+i); d.setHours(st.h,0,0,0); if(d.getTime()<now+60000) continue;
-      const D=ymd(d), n=USES.filter(u=>box(u)>0&&(srs.due[u.id]||"")<=D).length, e=errOpen().length;
+      const D=ymd(d), n=Object.keys(prog).filter(id=>prog[id]>0&&(srs.due[id]||"")<=D).length, e=Object.values(srs.err).filter(x=>x&&!x.gone).length;
       if(!n) continue;
       out.push({quando:d.toISOString(),titolo:"Tempi Verbali",testo:`Hai ${n} ${n===1?"scheda":"schede"} da ripassare oggi${e?` e ${e} ${e===1?"errore":"errori"} da rifare`:""}: bastano 5 minuti.`,url:"./?v=cards",tag:"tempi-"+D}); }
     return out; }
