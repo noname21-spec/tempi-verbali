@@ -1,9 +1,10 @@
 /* Service worker di Tempi Verbali: tutta l'app in cache, funziona offline.
    Per pubblicare una nuova versione basta cambiare VERSION. */
-const VERSION = "tv-v6";
+const VERSION = "tv-v7";
 const ASSETS = [
   "./",
   "./index.html",
+  "./es.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
